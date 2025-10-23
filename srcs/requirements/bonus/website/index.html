@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .month {
+            background: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .month:hover {
+            transform: translateY(-5px);
+        }
+
+        .month-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: #e9ecef;
+        }
+
+        .day-header {
+            padding: 10px 5px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #dee2e6;
+        }
+
+        .day {
+            background: white;
+            padding: 12px 5px;
+            text-align: center;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .day:hover {
+            background: #e3f2fd;
+        }
+
+        .day.other-month {
+            color: #adb5bd;
+            background: #f8f9fa;
+        }
+
+        .day.today {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            border-radius: 50%;
+        }
+
+        .day.weekend {
+            background: #fff3e0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+            
+            .day {
+                min-height: 35px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>2025</h1>
+            <p>Calendar Year</p>
+        </div>
+        <div class="calendar-grid" id="calendar-grid">
+            <!-- Calendar months will be generated here -->
+        </div>
+    </div>
+
+    <script>
+        const months = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month + 1, 0).getDate();
+        }
+
+        function getFirstDayOfMonth(year, month) {
+            return new Date(year, month, 1).getDay();
+        }
+
+        function isToday(year, month, day) {
+            const today = new Date();
+            return today.getFullYear() === year && 
+                   today.getMonth() === month && 
+                   today.getDate() === day;
+        }
+
+        function isWeekend(year, month, day) {
+            const date = new Date(year, month, day);
+            const dayOfWeek = date.getDay();
+            return dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
+        }
+
+        function createMonth(year, monthIndex) {
+            const monthDiv = document.createElement('div');
+            monthDiv.className = 'month';
+
+            // Month header
+            const monthHeader = document.createElement('div');
+            monthHeader.className = 'month-header';
+            monthHeader.textContent = months[monthIndex];
+            monthDiv.appendChild(monthHeader);
+
+            // Days header
+            const daysHeader = document.createElement('div');
+            daysHeader.className = 'days-header';
+            daysOfWeek.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                daysHeader.appendChild(dayHeader);
+            });
+            monthDiv.appendChild(daysHeader);
+
+            // Days grid
+            const daysGrid = document.createElement('div');
+            daysGrid.className = 'days-grid';
+
+            const daysInMonth = getDaysInMonth(year, monthIndex);
+            const firstDay = getFirstDayOfMonth(year, monthIndex);
+            const daysInPrevMonth = getDaysInMonth(year, monthIndex - 1);
+
+            // Previous month's trailing days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day other-month';
+                dayDiv.textContent = daysInPrevMonth - i;
+                daysGrid.appendChild(dayDiv);
+            }
+
+            // Current month's days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day';
+                dayDiv.textContent = day;
+
+                if (isToday(year, monthIndex, day)) {
+                    dayDiv.classList.add('today');
+                }
+
+                if (isWeekend(year, monthIndex, day)) {
+                    dayDiv.classList.add('weekend');
+                }
+
+                daysGrid.appendChild(dayDiv);
+            }
+
+            // Next month's leading days
+            const totalCells = daysGrid.children.length;
+            const remainingCells = 42 - totalCells; // 6 rows × 7 days
+            for (let day = 1; day <= remainingCells; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day other-month';
+                dayDiv.textContent = day;
+                daysGrid.appendChild(dayDiv);
+            }
+
+            monthDiv.appendChild(daysGrid);
+            return monthDiv;
+        }
+
+        function generateCalendar() {
+            const calendarGrid = document.getElementById('calendar-grid');
+            
+            for (let month = 0; month < 12; month++) {
+                const monthElement = createMonth(2025, month);
+                calendarGrid.appendChild(monthElement);
+            }
+        }
+
+        // Generate the calendar when the page loads
+        document.addEventListener('DOMContentLoaded', generateCalendar);
+    </script>
+</body>
+</html>
